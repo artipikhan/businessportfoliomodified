@@ -7,14 +7,23 @@ import Portfolio from './components/Portfolio';
 import Testimonials from './components/Testimonials';
 import Contact from './components/Contact';
 import FeedbackForm from './components/FeedbackForm';
+import Login from './components/Login';
 import Footer from './components/Footer';
 import './App.css';
 
 function App() {
   const [submissions, setSubmissions] = useState([]);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   useEffect(() => {
-    loadSubmissions();
+    // Check login status
+    const loggedIn = localStorage.getItem('isLoggedIn') === 'true';
+    setIsLoggedIn(loggedIn);
+    
+    // Load submissions only if not logged in (to avoid conflicts)
+    if (!loggedIn) {
+      loadSubmissions();
+    }
   }, []);
 
   const loadSubmissions = async () => {
@@ -47,17 +56,35 @@ function App() {
     return false;
   };
 
+  const handleLogin = (email) => {
+    setIsLoggedIn(true);
+    localStorage.setItem('isLoggedIn', 'true');
+    localStorage.setItem('userEmail', email);
+  };
+
+  const handleLogout = () => {
+    setIsLoggedIn(false);
+    localStorage.removeItem('isLoggedIn');
+    localStorage.removeItem('userEmail');
+  };
+
   return (
     <div className="App">
-      <Header />
-      <Hero />
-      <Services />
-      <SpecialOffers />
-      <Portfolio />
-      <Testimonials />
-      <Contact onSubmit={addSubmission} submissions={submissions} />
-      <FeedbackForm />
-      <Footer />
+      {isLoggedIn ? (
+        <>
+          <Header />
+          <Hero />
+          <Services />
+          <SpecialOffers />
+          <Portfolio />
+          <Testimonials />
+          <Contact onSubmit={addSubmission} submissions={submissions} />
+          <FeedbackForm />
+          <Footer />
+        </>
+      ) : (
+        <Login onLogin={handleLogin} />
+      )}
     </div>
   );
 }
